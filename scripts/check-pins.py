@@ -70,6 +70,47 @@ def major_minor(version):
     return int(parts[0]), int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
 
 
+def read_pins(text):
+    """({package: pin}, {package: unresolved pin}) from a Directory.Packages.props.
+
+    A pin may name a property, as tianwen's codecs do (Version="$(SharpAstroCodecsVersion)", so ten packages move
+    together). Each $(Name) the file's own <PropertyGroup>s define is put in, nested ones too; a later definition
+    wins, as in MSBuild, and a Condition is not evaluated. A pin still naming a property after that (one defined in
+    another file, say) is returned apart, as unresolved, rather than read as a version.
+    """
+    def local(tag):
+        return tag.rsplit("}", 1)[-1]
+
+    root = ET.fromstring(text)
+    props = {}
+    for group in root.iter():
+        if local(group.tag) == "PropertyGroup":
+            for prop in group:
+                if isinstance(prop.tag, str):
+                    props[local(prop.tag)] = (prop.text or "").strip()
+
+    def expand(value):
+        for _ in range(10):
+            expanded = re.sub(r"\$\(([^)]+)\)", lambda m: props.get(m.group(1), m.group(0)), value)
+            if expanded == value:
+                break
+            value = expanded
+        return value
+
+    pins, unresolved = {}, {}
+    for element in root.iter():
+        if isinstance(element.tag, str) and local(element.tag) == "PackageVersion":
+            name, raw = element.get("Include"), element.get("Version")
+            if not name or not raw:
+                continue
+            pin = expand(raw)
+            if "$(" in pin:
+                unresolved[name] = raw
+            else:
+                pins[name] = pin
+    return pins, unresolved
+
+
 def built_against(package, version):
     """{dependency id: version} from the package's published nuspec, every target framework merged."""
     try:
@@ -97,9 +138,10 @@ def main(argv):
     if args:
         path = args[0]
 
-    text = open(path, encoding="utf-8").read()
-    pins = dict(re.findall(r'<PackageVersion\s+Include="([^"]+)"\s+Version="([^"]+)"', text))
+    text = open(path, encoding="utf-8-sig").read()
+    pins, unresolved = read_pins(text)
     checked = {name: pin for name, pin in pins.items() if only is None or name.startswith(only)}
+    unchecked = {name: raw for name, raw in unresolved.items() if only is None or name.startswith(only)}
 
     behind, gaps, errors = [], [], 0
     resolved = {}
@@ -157,6 +199,12 @@ def main(argv):
                   "(docs/pinning.md). A minor gap is fine when the dependency's CHANGELOG calls the steps additive.")
     else:
         print("None: every library was built against the shared dependency versions the app pins.")
+
+    if unchecked:
+        print()
+        print(("### " if markdown else "") + "Pins not checked")
+        print("Their Version names a property this file does not define, so neither question was asked of them.\n")
+        table(["Package", "Version"], sorted(unchecked.items()))
     return 1 if errors else 0
 
 

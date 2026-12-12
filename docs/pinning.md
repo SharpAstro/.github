@@ -44,6 +44,10 @@ It asks nuget.org two things for every pin:
   against. Where the repo pins one of those dependencies too, the two are compared. A **MAJOR** gap exits 1; a
   **minor** gap is reported, and is fine when the dependency's CHANGELOG calls the steps between additive.
 
+A pin may name a property, as tianwen pins its codecs together through `Version="$(SharpAstroCodecsVersion)"`. A
+property the same file defines in a `<PropertyGroup>` is put in, so the pin is checked like any other. One defined
+somewhere else is not: such a pin is listed under **Pins not checked**, and the rest of the report goes on.
+
 ## What to do with each finding
 
 | Finding | Do |
