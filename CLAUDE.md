@@ -33,7 +33,7 @@ dotnet test src/<Name>.Tests --filter "FullyQualifiedName~TestMethodName"
 ```
 
 Tests are **xunit.v3** throughout; `FITS.Lib` is the sole NUnit holdout. `QHYCCD.SDK`,
-`TianWen.DAL`, `canon-edsdk` and `zwo-sdk-nuget` publish packages but have no test step.
+`canon-edsdk` and `zwo-sdk-nuget` publish packages but have no test step.
 
 ## Local builds do not use the pinned packages
 
