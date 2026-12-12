@@ -61,11 +61,35 @@ for additive features, `1.x -> 2.x` for breaking API changes.
   prefix, `dotnet restore`, `dotnet build -c Release --no-restore -p:Version=... -p:FileVersion=... -p:ContinuousIntegrationBuild=true`,
   `dotnet test`, upload `**/*.nupkg` as the `nuget-packages` artifact (5-day retention).
 - **publish-nuget** — `needs: build`, gated `if: github.ref == 'refs/heads/main' && github.event_name == 'push'`;
-  downloads the artifact and runs
-  `dotnet nuget push **/*.nupkg -s nuget.org -k ${{ secrets.NUGET_API_KEY }} --skip-duplicate`.
+  `permissions: id-token: write, contents: read`; downloads the artifact, logs in with `NuGet/login@v1`
+  (`id: login`, `user: ${{ vars.NUGET_USER }}`), then runs
+  `dotnet nuget push **/*.nupkg -s nuget.org -k "$NUGET_API_KEY" --skip-duplicate` with
+  `NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}` in that step's `env`. Lzip.Lib's
+  `dotnet.yml` is the reference.
 
-`NUGET_API_KEY` is an **org-level** secret; a new repo must be added to its
-"Repositories with access" list or the publish job fails at the push step.
+### Publishing through trusted publishing
+
+The org holds no NuGet key (SharpAstro/.github#22; the org secret `NUGET_API_KEY` was deleted on
+2026-12-13). The login step swaps the run's OIDC token for a key that lives one hour, and nuget.org
+hands one out only when a **trusted publishing policy** matches the run. So a repo that starts
+publishing needs, before its first publish:
+
+- **A policy of its own** at <https://www.nuget.org/account/trustedpublishing>: owner `SharpAstro`,
+  repository owner `SharpAstro`, the repository, workflow file `dotnet.yml`, no environment, package
+  pattern `*`, scope "new packages and new versions". nuget.org requires the token's `repository`
+  claim to equal the policy's, so there is no org-wide policy, and the token's `job_workflow_ref` must
+  be the repo's own workflow file, so the login cannot move into a reusable workflow kept in this repo.
+  Create it while signed in as the account `NUGET_USER` names. A console script that creates them in
+  bulk: <https://gist.github.com/sebgod/d342ede5cca4b1496b2974c301734a7e>.
+- **Nothing on GitHub.** The org variable `NUGET_USER` (every repo sees it) is the nuget.org account
+  that created the policies, `sebgod`, not the `SharpAstro` organization: nuget.org looks a policy up
+  by its creator.
+
+Without a matching policy the job fails at the login step, and its message names the claim that did
+not match. Log in right before the push: the key lasts an hour, and one OIDC token buys one key. A
+policy with no environment accepts any run of `dotnet.yml`, a same-repo pull request's included (a
+fork's gets no OIDC token); that is what the `publish-preview` jobs rely on, and whether nuget.org
+accepts the `pull_request` event is not yet proven (its list of refused events is not published).
 
 Publishing is artifact-mediated on purpose: packages are built once and pushed
 unchanged, so what is tested is exactly what ships.
@@ -250,6 +274,8 @@ shape's deliberate exception), as are the repos with no `Directory.Build.props` 
 - [ ] `.slnx` rather than `.sln`
 - [ ] a `dotnet test` step (several publishing repos still have none)
 - [ ] publish gated on the default branch + `push`, pushing to `-s nuget.org`
+- [ ] the publish job logs in through trusted publishing (`id-token: write`, `NuGet/login@v1` with
+      `vars.NUGET_USER`), never a stored key, and nuget.org has the repo's policy
 - [ ] every in-org `PackageReference` pinned to the producer's current `MAJOR.MINOR.*`
       (a minor behind is fine mid-release; a major behind needs a decision), checked in CI by the reusable
       `check-pins` workflow, which also catches a pinned library BUILT against an older major of a dependency
