@@ -1,0 +1,110 @@
+# Runs scripts/check-pins.py against every Directory.Packages.props in the org (docs/pinning.md):
+#
+# - weekly, and on demand: no repo calls the reusable check-pins.yml, so this is where the org's pins get checked
+#   at all. A pin also goes behind when a library publishes, with no push to the repo that pins it.
+# - on a change to the checker: a PR's script is tried on every real props file before it merges. #17 was a crash on
+#   tianwen's props file, which nothing had run the checker on.
+#
+# The props files are found when the run starts (each repo's default branch, through the API), so a new repo is in
+# the next run with nothing to add here. Needs only the run's own token: every repo with a props file is public.
+#
+# A job fails when the checker fails (exit 2). A MAJOR gap (exit 1) fails a scheduled or manual run, which is the
+# alarm (docs/pinning.md: a MAJOR gap is an error), and only warns on a PR or push, where it is not the change's fault.
+name: check-pins (org)
+
+on:
+  schedule:
+    - cron: '0 20 * * 0'   # Monday 07:00 AEDT
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/check-pins.py
+      - .github/workflows/check-pins-org.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/check-pins.py
+      - .github/workflows/check-pins-org.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-pins-org-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  find:
+    name: Find the props files
+    runs-on: ubuntu-latest
+    outputs:
+      props: ${{ steps.find.outputs.props }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          gh repo list "$OWNER" --limit 500 --no-archived --json name,defaultBranchRef \
+            --jq '.[] | select(.defaultBranchRef != null) | [.name, .defaultBranchRef.name] | @tsv' > repos.tsv
+          : > found.jsonl
+          while IFS=$'\t' read -r name branch; do
+            if ! gh api "repos/$OWNER/$name/git/trees/$branch?recursive=1" > tree.json 2> tree.err; then
+              echo "::warning::$name: its tree could not be read ($(head -c 200 tree.err | tr '\n' ' ')); not checked."
+              continue
+            fi
+            if [ "$(jq -r .truncated tree.json)" = "true" ]; then
+              echo "::warning::$name: its tree is too large to list in one call; a props file in it may be missed."
+            fi
+            jq -c --arg repo "$name" --arg ref "$branch" \
+              '.tree[] | select(.type == "blob" and (.path | test("(^|/)Directory\\.Packages\\.props$"))) | {repo: $repo, ref: $ref, path: .path}' \
+              tree.json >> found.jsonl
+          done < repos.tsv
+          echo "props=$(jq -cs . found.jsonl)" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Props files ($(wc -l < found.jsonl) in $(wc -l < repos.tsv) repos)"
+            jq -r '"- \(.repo): `\(.path)`"' found.jsonl
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    name: ${{ matrix.repo }} (${{ matrix.path }})
+    needs: find
+    if: needs.find.outputs.props != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.find.outputs.props) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - name: Check pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ matrix.repo }}
+          REF: ${{ matrix.ref }}
+          PROPS: ${{ matrix.path }}
+          FAIL_ON_MAJOR: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -uo pipefail
+          # Laid out as from the org root, so the report names the file as a local run would (tianwen/Directory.Packages.props).
+          file="$REPO/$PROPS"
+          mkdir -p "$(dirname "$file")"
+          if ! gh api "repos/$OWNER/$REPO/contents/$PROPS?ref=$REF" -H 'Accept: application/vnd.github.raw' > "$file"; then
+            echo "::error::$file could not be fetched."
+            exit 2
+          fi
+          status=0
+          python3 scripts/check-pins.py "$file" --markdown > pins.md || status=$?
+          { echo "## $REPO"; echo; cat pins.md; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::$REPO: a library is built against a different MAJOR of a dependency it pins; see the summary and docs/pinning.md."
+            [ "$FAIL_ON_MAJOR" = "true" ] && exit 1
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::check-pins.py failed on $file (exit $status); its traceback is in this step's log."
+            exit "$status"
+          fi
+          exit 0

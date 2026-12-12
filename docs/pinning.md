@@ -28,8 +28,18 @@ In CI, as a job of its own (no secrets, no sibling clones; this repo is public, 
     #   fail-on-major: true                   # default: false (warn and report only)
 ```
 
-It writes two tables into the run's summary and warns on a MAJOR gap; `fail-on-major` makes that a failure. Locally,
-from the org root:
+It writes two tables into the run's summary and warns on a MAJOR gap; `fail-on-major` makes that a failure. The
+checker exits 2 when it fails itself (a props file it cannot read, a bug), and that always fails the job: a crash is
+never reported as a finding.
+
+**The whole org, weekly.** This repo's `check-pins (org)` workflow (`.github/workflows/check-pins-org.yml`) runs the
+checker on every `Directory.Packages.props` in the org's repos on Monday at 07:00 AEDT, and on demand (Run workflow).
+It finds the files when it starts, so a new repo needs nothing added. A MAJOR gap fails that run, so it is an alarm
+and not a line in a summary nobody opens. The same workflow runs on any PR that changes `scripts/check-pins.py`, so
+a change to the checker is tried on every real props file before it merges; there a MAJOR gap only warns, since it is
+not the change's fault.
+
+Locally, from the org root:
 
 ```bash
 python .github/scripts/check-pins.py <repo>/Directory.Packages.props            # what CI reports

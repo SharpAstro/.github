@@ -21,11 +21,13 @@ package for a .NET 10 app, say) is a deliberate upgrade, never a routine one, so
 with --majors.
 
 Exit code 1 when a library was built against a different MAJOR of a dependency the app pins;
-0 otherwise (a pin behind, or a minor gap, is reported but does not fail).
+0 otherwise (a pin behind, or a minor gap, is reported but does not fail); 2 when the checker itself
+failed (a props file it cannot read, a bug), so a crash is never read as a finding.
 """
 import json
 import re
 import sys
+import traceback
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -209,4 +211,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Exception:
+        traceback.print_exc()
+        sys.exit(2)
