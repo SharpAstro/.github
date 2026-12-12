@@ -98,7 +98,7 @@ traps, a sleeping iPad looks like a broken one, and after a missed 7-day refresh
 ## Fuller pattern write-up
 
 `.github/docs/dotnet-ci-pattern.md` — in this repo, beside this file — holds the rest:
-the CI workflow skeleton, the `NUGET_API_KEY` org-secret requirement, the per-repo
+the CI workflow skeleton, trusted publishing (the nuget.org policy a publishing repo needs), the per-repo
 conformance checklist, the `UseLocal*` switch list and its two `..\..\..` depth
 conventions, which projects actually propagate a dependency, the known
 package-id collisions (`Canon.EDSDK`, `FreeTypeSharp.UWP`), orphaned-CPM-entry
