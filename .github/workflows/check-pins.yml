@@ -52,8 +52,12 @@ jobs:
           status=0
           python3 .org-ci/scripts/check-pins.py "${args[@]}" > pins.md || status=$?
           cat pins.md >> "$GITHUB_STEP_SUMMARY"
-          if [ "$status" -ne 0 ]; then
+          if [ "$status" -eq 1 ]; then
             echo "::warning::A library is built against a different MAJOR of a dependency this repo pins; see the summary and SharpAstro/.github docs/pinning.md."
             [ "$FAIL_ON_MAJOR" = "true" ] && exit "$status"
+          elif [ "$status" -ne 0 ]; then
+            # 2: the checker itself failed (its traceback is in the log above). Never a finding, so never only a warning.
+            echo "::error::check-pins.py failed (exit $status); its traceback is in this step's log."
+            exit "$status"
           fi
           exit 0
