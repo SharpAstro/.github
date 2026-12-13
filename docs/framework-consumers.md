@@ -37,7 +37,12 @@ What each library builds on, as its project references say:
 | defcon1, dicewars, mathpuzzles | local only, not on GitHub | DIR.Lib, SdlVulkan.Renderer (and Console.Lib for the last two) |
 
 Found by scanning every local clone's project files for the libraries' package ids and `UseLocal*` switches
-(2026-10-19). An app that starts using the stack belongs here.
+(2026-10-19). The tables name the libraries by repo; their packages are `SharpAstro.DIR`, `SharpAstro.Console`,
+`SharpAstro.SdlVulkan` and so on since #20 (the id table is in `dotnet-ci-pattern.md`). Moved to them (2026-12-13):
+tianwen, pilot, the FC.SDK viewer, chess and claude-statusline. Still on the old ids: YtPlayer (DIR.Lib 11.103,
+SdlVulkan.Renderer 7.123, close enough to move, not cloned on the desktop), and five far enough behind that moving is an
+upgrade rather than a rename: filetreewalker (DIR.Lib 11.19), LALR.CC's TUI (9.0), periodic-table-viewer (7.3), testwinai
+(Console.Lib 2.12) and the local-only apps. An app on old ids only is fine (nothing mixes); one must never hold both. An app that starts using the stack belongs here.
 
 ## One source for every consumer
 
