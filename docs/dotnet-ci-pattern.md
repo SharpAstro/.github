@@ -34,7 +34,7 @@ only works because of it.
 3. Consumers pin `MAJOR.MINOR.*` and float the patch:
 
    ```xml
-   <PackageVersion Include="DIR.Lib" Version="7.7.*" />
+   <PackageVersion Include="SharpAstro.DIR" Version="12.0.*" />
    ```
 
 So a consumer picks up every new producer build for free, but **only within the
@@ -165,13 +165,66 @@ org — has `..\..\..` = `~/source/repos`, so it must name the org directory too
 whose `Exists()` never fires; it then fails silently by falling back to the package,
 which is the failure mode hardest to notice because the build still succeeds.
 
+## Package ids carry the `SharpAstro.` prefix
+
+Every package this org publishes is `SharpAstro.<name>` (#20, 2026-12-13), so the `SharpAstro.*` prefix can be
+reserved on nuget.org and a reader can tell an org package from a stranger's. **Repo names did not change**, and
+neither did assemblies, csproj files or namespaces: a consumer edits package references and no code. The rule:
+
+- Drop `.Lib` and `.Renderer`: `DIR.Lib` is `SharpAstro.DIR`, `SdlVulkan.Renderer` is `SharpAstro.SdlVulkan`.
+- A wrapper of a vendor's SDK keeps `.SDK`: `SharpAstro.ZWOptical.SDK`. FC.SDK, which is pure managed code, is
+  `SharpAstro.Canon.SDK`, named for what it drives.
+- Acronyms stay upper case (`DIR`, `FITS`, `LAN`, `DAL`, `SDK`).
+- A suffix follows its parent: `SharpAstro.DIR.Debug`, `SharpAstro.SdlVulkan.Inspector.Client`.
+- Each move is a major release, except PlayerOne.SDK and SVBony.SDK, whose versions track the vendor's SDK.
+
+| Repo | Old id | New id | First under the new id |
+| --- | --- | --- | --- |
+| Lzip.Lib | `Lzip.Lib` | `SharpAstro.Lzip` | 2.0.201 |
+| SER.Lib | `SER.Lib` | `SharpAstro.Ser` | 2.0.281 |
+| Serial.Lib | `Serial.Lib` | `SharpAstro.Serial` | 2.0.161 |
+| LAN.Lib | `LAN.Lib` | `SharpAstro.LAN` | 3.0.361 |
+| Node.Lib | `Node.Lib`, `Node.Lib.Hosting` | `SharpAstro.Node`, `SharpAstro.Node.Hosting` | 2.0.431 |
+| FITS.Lib | `FITS.Lib` | `SharpAstro.FITS` | 7.0.651 |
+| TianWen.DAL | `TianWen.DAL` | `SharpAstro.TianWen.DAL` | 5.0.571 |
+| ZWOptical.SDK | `ZWOptical.SDK` | `SharpAstro.ZWOptical.SDK` | 7.0.1071 |
+| QHYCCD.SDK | `QHYCCD.SDK` | `SharpAstro.QHYCCD.SDK` | 3.0.451 |
+| ToupTek.SDK | `ToupTek.SDK` | `SharpAstro.ToupTek.SDK` | 2.0.361 |
+| PlayerOne.SDK | `PlayerOne.SDK` | `SharpAstro.PlayerOne.SDK` | 3.15.281 |
+| SVBony.SDK | `SVBony.SDK` | `SharpAstro.SVBony.SDK` | 1.17.161 |
+| DIR.Lib | `DIR.Lib` and `.Debug`, `.Html`, `.IconBaker`, `.Shaping`, `.Testing` | `SharpAstro.DIR` and the same | 12.0.14821 |
+| Console.Lib | `Console.Lib` and `.Debug`, `.Inspector`; `mdcat` | `SharpAstro.Console` and the same; `SharpAstro.Mdcat` | 6.0.3641 |
+| SdlVulkan.Renderer | `SdlVulkan.Renderer` and `.Debug`, `.Inspector`, `.Inspector.Client`, `.WebView`, `.WebView.Native` | `SharpAstro.SdlVulkan` and the same | 8.0.6651 |
+| WebGl.Renderer | `WebGl.Renderer` | `SharpAstro.WebGl` | 2.0.781 (2.1.801 serves its JS at `_content/SharpAstro.WebGl/`) |
+| FC.SDK | `FC.SDK`, `FC.SDK.Raw` | `SharpAstro.Canon.SDK`, `SharpAstro.Canon.SDK.Raw` | 5.0.1701 |
+| canon-edsdk | `Canon.EDSDK` | `SharpAstro.Canon.EDSDK` | not published |
+| tianwen | `TianWen.Lib`, `TianWen.Devices.Native` | `SharpAstro.TianWen`, `SharpAstro.TianWen.Devices.Native` | still to come |
+
+What a move touches, learned on the way:
+
+- **A consumer moves a whole family in one commit.** A graph holding an old id beside a package that depends on the
+  new one restores the same assembly twice (CS0433), which is also why each move is a major release.
+- **Anything that names the id moves with it:** a buildTransitive targets file packed as `$(PackageId).targets`, a
+  Razor library's static web assets (`_content/$(PackageId)/` by default), tests and tools that glob a `.nupkg`
+  name, nuget.config source mappings, and scripts that find a package in the NuGet cache by its lower-case folder
+  (tianwen's `tools/lzip-util.ps1` looked in `lzip.lib`).
+- **tianwen's and pilot's `SiblingReference` default the repo and project from the id**, so a renamed id states them:
+  `<SiblingReference Include="SharpAstro.DIR" Repo="DIR.Lib" Project="DIR.Lib\src\DIR.Lib\DIR.Lib.csproj" />`.
+  `SiblingDebugTwinIds` lists the new plain ids; the twins are `%(Identity).Debug`.
+- **Trusted publishing creates a new id with no policy change** (each policy covers every package).
+- **The old ids are deprecated on nuget.org, not deleted**, with the new id as the alternate. The deprecation API is
+  off for this account, so it goes through the web form or a console script on nuget.org.
+- **Left on old ids on purpose:** LALR.CC's `Tui` (never published) and sebgod/filetreewalker use only old ids, so
+  nothing mixes; moving either is an upgrade across many minors, not a rename.
+
 ## Known package-id collisions
 
 Package ids are a global namespace, so two local project names collide with other
 publishers on nuget.org. `deps.sh` labels these `foreign-id` by checking the
 nuspec `<repository url>`; do not report them as version drift:
 
-- `Canon.EDSDK` (repo `canon-edsdk`) — nuget.org's is authored by **Canon**.
+- `Canon.EDSDK` (repo `canon-edsdk`) — nuget.org's is authored by **Canon**. Resolved by the prefix: the repo's
+  package is `SharpAstro.Canon.EDSDK`.
 - `FreeTypeSharp.UWP` (repo `FreeTypeBindings`) — belongs to **ryancheung**, the
   upstream project this repo forks. The fork ships as `SharpAstro.FreeTypeBindings`.
 

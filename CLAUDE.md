@@ -64,6 +64,13 @@ bump is that one line — `1.0 → 1.1` additive, `1.x → 2.x` breaking. Everyt
 (`VersionPrefix`, `AssemblyVersion`, the workflow) derives from it and must not be
 hand-edited. `Lzip.Lib` is the reference implementation.
 
+## Package ids are `SharpAstro.*`; repo names are not
+
+Every package this org publishes moved under the `SharpAstro.` prefix (#20): `DIR.Lib` is the repo, `SharpAstro.DIR`
+the package; likewise `SharpAstro.Console`, `SharpAstro.SdlVulkan`, `SharpAstro.WebGl`, `SharpAstro.Canon.SDK` (FC.SDK)
+and the rest. Assemblies and namespaces kept their names. A pin, a `PackageReference` or a nuget.org lookup uses the
+new id; the old ids are deprecated. The table of old and new ids is in `.github/docs/dotnet-ci-pattern.md`.
+
 ## The framework has consumers outside this org
 
 DIR.Lib, SdlVulkan.Renderer, Console.Lib, AppShell, LAN.Lib, WebGl.Renderer, Fonts.Lib and
@@ -101,7 +108,7 @@ traps, a sleeping iPad looks like a broken one, and after a missed 7-day refresh
 the CI workflow skeleton, trusted publishing (the nuget.org policy a publishing repo needs), the per-repo
 conformance checklist, the `UseLocal*` switch list and its two `..\..\..` depth
 conventions, which projects actually propagate a dependency, the known
-package-id collisions (`Canon.EDSDK`, `FreeTypeSharp.UWP`), orphaned-CPM-entry
+package-id collisions (`FreeTypeSharp.UWP`), the `SharpAstro.` package ids with the old id of each, orphaned-CPM-entry
 examples, and the default-branch drift (`master` for `Codecs`, `FITS.Lib`, `LALR.CC`;
 `LALR.CC` publishes on a `v*` tag, not on push).
 
