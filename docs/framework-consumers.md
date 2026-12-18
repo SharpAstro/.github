@@ -1,8 +1,9 @@
 # Who builds on the framework
 
 The SharpAstro UI and host libraries (DIR.Lib, SdlVulkan.Renderer, Console.Lib, AppShell, LAN.Lib, Node.Lib,
-WebGl.Renderer, Fonts.Lib, SharpAstro.Png) have consumers outside this org as well as in it. A change to one of them is a change to
-every app below. This page lists those apps, so a library change gets built and checked against all of them, not
+WebGl.Renderer, Fonts.Lib, SharpAstro.Png, SharpAstro.Raster) have consumers outside this org as well as in it.
+SharpAstro.Raster is there because it is used without DIR.Lib: by TianWen.Lib (moving to it in tianwen#2826) and by a
+PDF page renderer (Codecs#121). A change to one of them is a change to every app below. This page lists those apps, so a library change gets built and checked against all of them, not
 only the one that asked for it.
 
 ## The stack
@@ -12,8 +13,11 @@ What each library builds on, as its project references say:
 | Library | Builds on |
 | --- | --- |
 | SharpAstro.Png (Codecs) | nothing of the stack |
-| Fonts.Lib | SharpAstro.Png |
-| DIR.Lib | Fonts.Lib |
+| SharpAstro.Raster (Codecs) | nothing of the stack (only SharpAstro.Codecs.Abstractions) |
+| SharpAstro.Vector (Codecs) | nothing of the stack (only SharpAstro.Codecs.Abstractions) |
+| SharpAstro.Svg (Codecs) | SharpAstro.Vector |
+| Fonts.Lib | SharpAstro.Png, SharpAstro.Vector, SharpAstro.Svg |
+| DIR.Lib | Fonts.Lib, SharpAstro.Png, SharpAstro.Raster, SharpAstro.Svg |
 | Console.Lib | DIR.Lib |
 | WebGl.Renderer | DIR.Lib |
 | AppShell | nothing of the stack (pure managed, SDL-free) |

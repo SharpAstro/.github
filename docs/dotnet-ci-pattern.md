@@ -126,7 +126,7 @@ driver, say):
 
 ## Local sibling checkouts override packages
 
-Eight repos (`Console.Lib`, `DIR.Lib`, `FC.SDK`, `Fonts.Lib`, `LALR.CC`,
+Ten repos (`Console.Lib`, `DIR.Lib`, `FC.SDK`, `Fonts.Lib`, `LALR.CC`, `openphd2-multiscope`, `pilot`,
 `SdlVulkan.Renderer`, `WebGl.Renderer`, `tianwen`) carry `UseLocal*` switches that
 self-enable when a sibling clone is present:
 
@@ -152,10 +152,14 @@ sibling. The message names a namespace, not a configuration, so the obvious conc
 the publish dropped files, the pin resolved something old — are both wrong. Same command,
 `-c Release`, and it compiles.
 
-Switches in use: `UseLocalConsoleLib`, `UseLocalDirLib`, `UseLocalFontsLib`,
-`UseLocalLalrCc`, `UseLocalShapingLib`, `UseLocalSharpAstroCodecs`, `UseLocalTianWen`
-(openphd2-multiscope),
-`UseLocalSharpAstroPng`.
+Switches in use: `UseLocalAppShell`, `UseLocalConsoleLib`, `UseLocalDirLib`, `UseLocalFontsLib`,
+`UseLocalLalrCc`, `UseLocalShapingLib`, `UseLocalSharpAstroCodecs`, `UseLocalSharpAstroPng`,
+`UseLocalSharpAstroRaster`, `UseLocalSharpAstroSvg`, `UseLocalSharpAstroVector` and `UseLocalTianWen`
+(openphd2-multiscope). The Codecs switches (Png, Raster, Svg, Vector) reach
+`..\..\..\Codecs\src\<package>\<package>.csproj`, the usual `<repo>/src/<proj>/` depth.
+
+tianwen, pilot and FC.SDK use one switch instead, `UseLocalSiblings` (in `src/Directory.Build.props`), for every
+sibling. `-p:UseLocalSiblings=false` is their override for reproducing CI.
 
 **Two path depths, easy to mix up.** A project at `<repo>/src/<proj>/` has
 `..\..\..` = the org root, so it reaches a sibling as `..\..\..\DIR.Lib\src\...`. A
