@@ -37,9 +37,9 @@ Tests are **xunit.v3** throughout; `FITS.Lib` is the sole NUnit holdout. `QHYCCD
 
 ## Local builds do not use the pinned packages
 
-The one cross-repo fact that changes how any build behaves here. Eight repos
-(`Console.Lib`, `DIR.Lib`, `FC.SDK`, `Fonts.Lib`, `LALR.CC`, `SdlVulkan.Renderer`,
-`WebGl.Renderer`, `tianwen`) carry `UseLocal*` properties that **self-enable** via
+The one cross-repo fact that changes how any build behaves here. Ten repos
+(`Console.Lib`, `DIR.Lib`, `FC.SDK`, `Fonts.Lib`, `LALR.CC`, `openphd2-multiscope`, `pilot`,
+`SdlVulkan.Renderer`, `WebGl.Renderer`, `tianwen`) carry `UseLocal*` properties that **self-enable** via
 `Exists()` when the sibling clone is present — so a local build compiles against
 sibling *source* and the `PackageReference` version is never exercised.
 
@@ -73,8 +73,8 @@ new id; the old ids are deprecated. The table of old and new ids is in `.github/
 
 ## The framework has consumers outside this org
 
-DIR.Lib, SdlVulkan.Renderer, Console.Lib, AppShell, LAN.Lib, WebGl.Renderer, Fonts.Lib and
-SharpAstro.Png are built on by apps in `sebgod/` as well as tianwen, pilot, FC.SDK and LALR.CC,
+DIR.Lib, SdlVulkan.Renderer, Console.Lib, AppShell, LAN.Lib, WebGl.Renderer, Fonts.Lib,
+SharpAstro.Png and SharpAstro.Raster are built on by apps in `sebgod/` as well as tianwen, pilot, FC.SDK and LALR.CC,
 and the `sebgod/` root's library folders are junctions to the clones here, so a library edit
 reaches all of them at once. `.github/docs/framework-consumers.md` lists them and says where
 cross-repo work is tracked (issues in this repo labelled `framework`). **Read it before changing a
