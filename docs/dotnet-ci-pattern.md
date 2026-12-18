@@ -127,8 +127,8 @@ driver, say):
 ## Local sibling checkouts override packages
 
 Ten repos (`Console.Lib`, `DIR.Lib`, `FC.SDK`, `Fonts.Lib`, `LALR.CC`, `openphd2-multiscope`, `pilot`,
-`SdlVulkan.Renderer`, `WebGl.Renderer`, `tianwen`) carry `UseLocal*` switches that
-self-enable when a sibling clone is present:
+`SdlVulkan.Renderer`, `WebGl.Renderer`, `tianwen`) carry `UseLocal*` switches that self-enable when a sibling
+clone is present:
 
 ```xml
 <UseLocalLalrCc Condition="'$(UseLocalLalrCc)' == '' AND Exists('..\..\..\LALR.CC\LALR.CC\LALR.CC.csproj')">true</UseLocalLalrCc>
