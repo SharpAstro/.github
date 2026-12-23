@@ -15,6 +15,10 @@ A test that a property is set is not a test that it looks right. Before a UI cha
 - **Look at every palette** the view has (day, night, a lit or selected row) and every state it can be in (below).
 - **Put the capture in the PR**, before and after, for any change to layout or colour. The reviewer looks at it.
   "Builds and tests pass" says nothing about what it looks like.
+- **Attach the pictures with `gh`** (2.99.0 or newer), and push no branch for them. Name the local file in the text,
+  `![the list after, night](after-night.png)`, and hand it over with the text: `gh pr create`, `gh pr edit` and
+  `gh pr comment` take `--body-file body.md --attach after-night.png`, one `--attach` per file, and so do the same three
+  of `gh issue`. `gh` uploads each file and puts its link in the place of its name.
 
 ## 2. Contrast
 
