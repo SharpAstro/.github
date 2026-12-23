@@ -88,8 +88,8 @@ publishing needs, before its first publish:
 Without a matching policy the job fails at the login step, and its message names the claim that did
 not match. Log in right before the push: the key lasts an hour, and one OIDC token buys one key. A
 policy with no environment accepts any run of `dotnet.yml`, a same-repo pull request's included (a
-fork's gets no OIDC token); that is what the `publish-preview` jobs rely on, and whether nuget.org
-accepts the `pull_request` event is not yet proven (its list of refused events is not published).
+fork's gets no OIDC token); that is what the `publish-preview` jobs rely on. nuget.org accepts the
+`pull_request` event: LAN.Lib#21 published `SharpAstro.LAN` `3.2.531-pr21` that way on 2026-12-23.
 
 Publishing is artifact-mediated on purpose: packages are built once and pushed
 unchanged, so what is tested is exactly what ships.
