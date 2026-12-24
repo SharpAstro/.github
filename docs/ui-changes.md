@@ -18,7 +18,10 @@ A test that a property is set is not a test that it looks right. Before a UI cha
 - **Attach the pictures with `gh`** (2.99.0 or newer), and push no branch for them. Name the local file in the text,
   `![the list after, night](after-night.png)`, and hand it over with the text: `gh pr create`, `gh pr edit` and
   `gh pr comment` take `--body-file body.md --attach after-night.png`, one `--attach` per file, and so do the same three
-  of `gh issue`. `gh` uploads each file and puts its link in the place of its name.
+  of `gh issue`. `gh` uploads each file and puts its link where the text names it. Write the same path in both (the file
+  name alone is not enough): otherwise the picture is added at the end and the broken local link stays in the text.
+- **In a pilot flight, attach nothing yourself.** Record each capture with `pilot artifact`; your brief says how the PR
+  shows it.
 
 ## 2. Contrast
 
