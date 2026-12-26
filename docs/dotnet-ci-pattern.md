@@ -230,7 +230,9 @@ nuspec `<repository url>`; do not report them as version drift:
 - `Canon.EDSDK` (repo `canon-edsdk`) — nuget.org's is authored by **Canon**. Resolved by the prefix: the repo's
   package is `SharpAstro.Canon.EDSDK`.
 - `FreeTypeSharp.UWP` (repo `FreeTypeBindings`) — belongs to **ryancheung**, the
-  upstream project this repo forks. The fork ships as `SharpAstro.FreeTypeBindings`.
+  upstream project this repo forked. The fork was archived on 2026-12-26 and its packages
+  (`SharpAstro.FreeTypeBindings`, `SharpAstro.FreeType`) get no more updates: use upstream's
+  `FreeTypeSharp`, or our own managed `SharpAstro.Fonts` (repo `Fonts.Lib`).
 
 ## SourceLink comes from the SDK, not a package
 
@@ -315,7 +317,7 @@ One file under several names is safe because nothing writes into one in place:
 The saving arrives with a clean build: MSBuild skips a file whose size and time are unchanged, so a
 copy already in `bin` stays a copy until it is written again. `LALR.CC` is left out (it is the shared
 shape's deliberate exception), as are the repos with no `Directory.Build.props` at all
-(`FreeTypeBindings`, `canon-edsdk`, `openphd2-multiscope`, `skyfi-forwarder`).
+(`canon-edsdk`, `openphd2-multiscope`, `skyfi-forwarder`).
 
 ## Conformance checklist for a repo
 

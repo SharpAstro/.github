@@ -15,7 +15,7 @@ root path to `sebastian.godelet@outlook.com` via an `includeIf gitdir:` rule.
 
 Most repos carry their own `CLAUDE.md` covering architecture, namespaces and
 repo-specific commands — **read it first and defer to it.** (Absent in `FITS.Lib`,
-`FreeTypeBindings`, `Lzip.Lib`, `QHYCCD.SDK`, `SER.Lib`, `cache-apt-pkgs-action`,
+`Lzip.Lib`, `QHYCCD.SDK`, `SER.Lib`, `cache-apt-pkgs-action`,
 `openphd2-multiscope`, `skyfi-forwarder`, `sofa-c-mirror`.)
 
 ## Build & test
