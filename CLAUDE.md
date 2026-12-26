@@ -14,9 +14,10 @@ this file, and the pattern doc below. `git` commands run at the root itself fail
 root path to `sebastian.godelet@outlook.com` via an `includeIf gitdir:` rule.
 
 Most repos carry their own `CLAUDE.md` covering architecture, namespaces and
-repo-specific commands — **read it first and defer to it.** (Absent in `FITS.Lib`,
-`Lzip.Lib`, `QHYCCD.SDK`, `SER.Lib`, `cache-apt-pkgs-action`,
-`openphd2-multiscope`, `skyfi-forwarder`, `sofa-c-mirror`.)
+repo-specific commands — **read it first and defer to it.** (Absent in `AppShell`,
+`FITS.Lib`, `Lzip.Lib`, `PlayerOne.SDK`, `QHYCCD.SDK`, `SER.Lib`, `SVBony.SDK`, `ToupTek.SDK`,
+`cache-apt-pkgs-action`, `openphd2-multiscope`, `sharpastro.github.io`, `skyfi-forwarder`,
+`sofa-c-mirror`.)
 
 ## Build & test
 

@@ -317,7 +317,7 @@ One file under several names is safe because nothing writes into one in place:
 The saving arrives with a clean build: MSBuild skips a file whose size and time are unchanged, so a
 copy already in `bin` stays a copy until it is written again. `LALR.CC` is left out (it is the shared
 shape's deliberate exception), as are the repos with no `Directory.Build.props` at all
-(`canon-edsdk`, `openphd2-multiscope`, `skyfi-forwarder`).
+(`canon-edsdk`, `skyfi-forwarder`).
 
 ## Conformance checklist for a repo
 
