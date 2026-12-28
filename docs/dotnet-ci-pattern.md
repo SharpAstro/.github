@@ -99,9 +99,7 @@ with no `name` or `pattern` fetches every artifact the run produced, and `merge-
 flattens them into one directory, so `gh release create ... dist/*` attaches whatever a job
 added later. openphd2-multiscope's release broke exactly that way (2026-11-05) once its
 e2e job uploaded logs: an empty `xvfb.out` failed the asset upload with `HTTP 400: Bad
-Content-Length`, after the version number was spent. Unfiltered today, so one new artifact
-away from the same failure: Console.Lib `mdcat-release.yml`, pilot `dotnet.yml` and
-`release.yml`, tianwen `dotnet.yml`'s release-archives job.
+Content-Length`, after the version number was spent.
 
 **A release need not wait for its Mac build.** GitHub does not always have a Mac free, and
 cancels a job that got none within 15 minutes ("The job was not acquired by Runner of type
