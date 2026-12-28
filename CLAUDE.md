@@ -22,9 +22,10 @@ repo-specific commands — **read it first and defer to it.** (Absent in `AppShe
 ## Build & test
 
 Repos target `net10.0` (several also `netstandard2.0`) and CI pins `setup-dotnet` to
-`10.0.x`. Three repos carry a `global.json`: `DIR.Lib` and `Serial.Lib` only to select
-the Microsoft.Testing.Platform test runner; `tianwen` also sets an SDK floor of
-`10.0.403` (`rollForward: latestFeature`): its CodeAnalysis 5.9.0 pin needs 10.0.400+, and 10.0.403 carries the CVE-2026-111497 (Brotli) runtime fix. The solution sits at the repo root or under `src/`,
+`10.0.x`. Eight repos carry a `global.json`: `DIR.Lib`, `Firebase`, `Serial.Lib` and `USB.Lib` only to select
+the Microsoft.Testing.Platform test runner; `FC.SDK`, `openphd2-multiscope`, `skyfi-forwarder` and `tianwen` set
+an SDK floor of `10.0.403` (`rollForward: latestFeature`): tianwen's CodeAnalysis 5.9.0 pin needs 10.0.400+, and
+10.0.403 carries the CVE-2026-111497 (Brotli) runtime fix. The solution sits at the repo root or under `src/`,
 as `.sln` or `.slnx` — both are in use.
 
 ```bash
@@ -38,8 +39,8 @@ Tests are **xunit.v3** throughout; `FITS.Lib` is the sole NUnit holdout. `QHYCCD
 
 ## Local builds do not use the pinned packages
 
-The one cross-repo fact that changes how any build behaves here. Ten repos (`Console.Lib`, `DIR.Lib`, `FC.SDK`,
-`Fonts.Lib`, `LALR.CC`, `openphd2-multiscope`, `pilot`, `SdlVulkan.Renderer`,
+The one cross-repo fact that changes how any build behaves here. Eleven repos (`Console.Lib`, `DIR.Lib`, `FC.SDK`,
+`Fonts.Lib`, `LALR.CC`, `openphd2-multiscope`, `pilot`, `SdlVulkan.Renderer`, `skyfi-forwarder`,
 `WebGl.Renderer`, `tianwen`) carry `UseLocal*` properties that **self-enable** via
 `Exists()` when the sibling clone is present — so a local build compiles against
 sibling *source* and the `PackageReference` version is never exercised.
