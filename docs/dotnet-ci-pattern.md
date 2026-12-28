@@ -103,8 +103,8 @@ Content-Length`, after the version number was spent.
 
 **A release need not wait for its Mac build.** GitHub does not always have a Mac free, and
 cancels a job that got none within 15 minutes ("The job was not acquired by Runner of type
-hosted even after multiple attempts"). On 2026-12-28 that was 5 of the 14 Mac jobs of
-skyfi-forwarder and openphd2-multiscope, and 4 others waited 5 to 7 minutes. A release job that
+hosted even after multiple attempts"). On 2026-12-28 that was 6 of the 18 Mac jobs of
+skyfi-forwarder and openphd2-multiscope, and 6 others waited 5 to 7 minutes. A release job that
 `needs:` the whole matrix then holds up the archives for Windows and Linux too. The `dotnet.yml`
 of skyfi-forwarder and openphd2-multiscope builds macOS in a job of its own (`publish-mac`, the
 same steps through a YAML anchor), releases the others at once, and `release-mac` uploads the
@@ -113,12 +113,13 @@ by the output of the `release` job, which a re-run keeps: skyfi-forwarder v2.0.1
 The release's `pattern:` must leave the macOS archive out, since it can be there first. A PR's
 check on the Mac fails the same way, and needs the same re-run before the PR can merge. If pilot
 had passed it by then and it is no flight's PR, pilot noted the failed check and leaves it alone:
-put the label `pilot: recheck` on it (openphd2-multiscope #3). The node sees that at its next read,
-up to 15 minutes later, or at once with `pilot prs --refresh`. Still waiting for its Mac build:
-FC.SDK. tianwen waits on purpose, so that a release always carries its Mac installers.
-Console.Lib's `mdcat-release.yml` cannot release at all: its osx-x64 row runs on `macos-13`, which
-GitHub has retired, so the job waited 24 hours, was cancelled, and the tag mdcat-v3.1.0 has no
-release. FC.SDK and tianwen build osx-x64 on `macos-latest`.
+put the label `pilot: recheck` on it (openphd2-multiscope #3). The node that reviewed it sees that
+at its next read, by default up to 15 minutes later, or at once with
+`pilot prs --refresh --node <node>`. Still waiting for its Mac build: FC.SDK. tianwen waits on
+purpose, so that a release always carries its Mac installers. Console.Lib's `mdcat-release.yml`
+cannot release at all: its osx-x64 row runs on `macos-13`, which GitHub has retired, so the job
+waited 24 hours, was cancelled, and the tag mdcat-v3.1.0 has no release. FC.SDK and tianwen build
+osx-x64 on `macos-latest`.
 
 ### Testing against a real outside program
 
