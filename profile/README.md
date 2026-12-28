@@ -29,6 +29,7 @@ A .NET ecosystem for astrophotography automation (from hardware control to fully
 ### Utilities
 
 - **[openphd2-multiscope](https://github.com/SharpAstro/openphd2-multiscope)**: Lets several imaging programs (N.I.N.A., SGP, APT; one per camera on a multi-scope rig) share one PHD2, and dithers only once all of them asked, so no program's dither ruins another's exposure. One self-contained download for Windows, Linux or macOS; no TianWen needed. Built on TianWen's PHD2 driver and tested in CI against a real PHD2.
+- **[skyfi-forwarder](https://github.com/SharpAstro/skyfi-forwarder)**: Puts a Sky-Watcher mount on a serial cable onto the network, as a SynScan WiFi adapter (SkyFi) does, for the SynScan app, EQMOD, INDI or TianWen. Finds the mount by itself and carries on after a pulled cable. One small native program for Windows, Linux (a Raspberry Pi at the mount, say) or macOS; no TianWen needed. Tested in CI with TianWen's Skywatcher driver against a simulated mount.
 - **[usbreset](https://github.com/SharpAstro/usbreset)**: Small USB reset tool, handy for recovering wedged cameras/focusers without a physical replug.
 
 ## General-purpose .NET libraries
