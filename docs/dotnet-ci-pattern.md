@@ -105,17 +105,20 @@ Content-Length`, after the version number was spent.
 cancels a job that got none within 15 minutes ("The job was not acquired by Runner of type
 hosted even after multiple attempts"). On 2026-12-28 that was 5 of the 14 Mac jobs of
 skyfi-forwarder and openphd2-multiscope, and 4 others waited 5 to 7 minutes. A release job that
-`needs:` the whole matrix then holds up the archives for Windows and Linux too.
-skyfi-forwarder's `dotnet.yml` builds macOS in a job of its own (`publish-mac`, the same steps
-through a YAML anchor), releases the others at once, and `release-mac` uploads the macOS archive
-when it is there. "Re-run failed jobs" builds only that one, and finds the release by the output
-of the `release` job, which a re-run keeps: v2.0.13 went that way. The release's `pattern:` must
-leave the macOS archive out, since it can be there first. A PR's check on the Mac fails the same
-way, and needs the same re-run before the PR can merge. Still waiting for their Mac builds: FC.SDK
-and openphd2-multiscope. tianwen waits on purpose, so that a release always carries its Mac
-installers. Console.Lib's `mdcat-release.yml` cannot release at all: its osx-x64 row runs on
-`macos-13`, which GitHub has retired, so the job waited 24 hours, was cancelled, and the tag
-mdcat-v3.1.0 has no release. FC.SDK and tianwen build osx-x64 on `macos-latest`.
+`needs:` the whole matrix then holds up the archives for Windows and Linux too. The `dotnet.yml`
+of skyfi-forwarder and openphd2-multiscope builds macOS in a job of its own (`publish-mac`, the
+same steps through a YAML anchor), releases the others at once, and `release-mac` uploads the
+macOS archive when it is there. "Re-run failed jobs" builds only that one, and finds the release
+by the output of the `release` job, which a re-run keeps: skyfi-forwarder v2.0.13 went that way.
+The release's `pattern:` must leave the macOS archive out, since it can be there first. A PR's
+check on the Mac fails the same way, and needs the same re-run before the PR can merge. If pilot
+had passed the PR by then, it noted the failed check and does not look again by itself: put its
+label `pilot: recheck` on the PR, and have the node that reviewed it read GitHub at once with
+`pilot prs --refresh --node <node>` (openphd2-multiscope #3). Still waiting for its Mac build:
+FC.SDK. tianwen waits on purpose, so that a release always carries its Mac installers.
+Console.Lib's `mdcat-release.yml` cannot release at all: its osx-x64 row runs on `macos-13`, which
+GitHub has retired, so the job waited 24 hours, was cancelled, and the tag mdcat-v3.1.0 has no
+release. FC.SDK and tianwen build osx-x64 on `macos-latest`.
 
 ### Testing against a real outside program
 
