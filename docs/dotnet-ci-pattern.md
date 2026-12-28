@@ -126,9 +126,9 @@ driver, say):
 
 ## Local sibling checkouts override packages
 
-Ten repos (`Console.Lib`, `DIR.Lib`, `FC.SDK`, `Fonts.Lib`, `LALR.CC`, `openphd2-multiscope`, `pilot`,
-`SdlVulkan.Renderer`, `WebGl.Renderer`, `tianwen`) carry `UseLocal*` switches that self-enable when a sibling
-clone is present:
+Eleven repos (`Console.Lib`, `DIR.Lib`, `FC.SDK`, `Fonts.Lib`, `LALR.CC`, `openphd2-multiscope`, `pilot`,
+`SdlVulkan.Renderer`, `skyfi-forwarder`, `WebGl.Renderer`, `tianwen`) carry `UseLocal*` switches that self-enable
+when a sibling clone is present:
 
 ```xml
 <UseLocalLalrCc Condition="'$(UseLocalLalrCc)' == '' AND Exists('..\..\..\LALR.CC\LALR.CC\LALR.CC.csproj')">true</UseLocalLalrCc>
@@ -153,9 +153,9 @@ the publish dropped files, the pin resolved something old — are both wrong. Sa
 `-c Release`, and it compiles.
 
 Switches in use: `UseLocalAppShell`, `UseLocalConsoleLib`, `UseLocalDirLib`, `UseLocalFontsLib`,
-`UseLocalLalrCc`, `UseLocalShapingLib`, `UseLocalSharpAstroCodecs`, `UseLocalSharpAstroPng`,
-`UseLocalSharpAstroRaster`, `UseLocalSharpAstroSvg`, `UseLocalSharpAstroVector` and `UseLocalTianWen`
-(openphd2-multiscope). The Codecs switches (Png, Raster, Svg, Vector) reach
+`UseLocalLalrCc`, `UseLocalSerialLib` (skyfi-forwarder), `UseLocalShapingLib`, `UseLocalSharpAstroCodecs`,
+`UseLocalSharpAstroPng`, `UseLocalSharpAstroRaster`, `UseLocalSharpAstroSvg`, `UseLocalSharpAstroVector` and
+`UseLocalTianWen` (openphd2-multiscope). The Codecs switches (Png, Raster, Svg, Vector) reach
 `..\..\..\Codecs\src\<package>\<package>.csproj`, the usual `<repo>/src/<proj>/` depth.
 
 tianwen, pilot and FC.SDK use one switch instead, `UseLocalSiblings` (in `src/Directory.Build.props`), for every
@@ -316,8 +316,7 @@ One file under several names is safe because nothing writes into one in place:
 
 The saving arrives with a clean build: MSBuild skips a file whose size and time are unchanged, so a
 copy already in `bin` stays a copy until it is written again. `LALR.CC` is left out (it is the shared
-shape's deliberate exception), as are the repos with no `Directory.Build.props` at all
-(`canon-edsdk`, `skyfi-forwarder`).
+shape's deliberate exception), and so is `canon-edsdk`, which has no `Directory.Build.props` at all.
 
 ## Conformance checklist for a repo
 
