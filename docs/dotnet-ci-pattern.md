@@ -154,12 +154,13 @@ the publish dropped files, the pin resolved something old — are both wrong. Sa
 
 Switches in use: `UseLocalAppShell`, `UseLocalConsoleLib`, `UseLocalDirLib`, `UseLocalFontsLib`,
 `UseLocalLalrCc`, `UseLocalSerialLib` (skyfi-forwarder), `UseLocalShapingLib`, `UseLocalSharpAstroCodecs`,
-`UseLocalSharpAstroPng`, `UseLocalSharpAstroRaster`, `UseLocalSharpAstroSvg`, `UseLocalSharpAstroVector` and
-`UseLocalTianWen` (openphd2-multiscope). The Codecs switches (Png, Raster, Svg, Vector) reach
+`UseLocalSharpAstroPng`, `UseLocalSharpAstroRaster`, `UseLocalSharpAstroSvg`, `UseLocalSharpAstroVector`,
+`UseLocalTianWen` (openphd2-multiscope) and `UseLocalUsbLib` (FC.SDK). The Codecs switches (Png, Raster, Svg, Vector) reach
 `..\..\..\Codecs\src\<package>\<package>.csproj`, the usual `<repo>/src/<proj>/` depth.
 
 tianwen, pilot and FC.SDK use one switch instead, `UseLocalSiblings` (in `src/Directory.Build.props`), for every
-sibling. `-p:UseLocalSiblings=false` is their override for reproducing CI.
+sibling. The one exception is USB.Lib in FC.SDK, which has its own switch, `UseLocalUsbLib`.
+`-p:UseLocalSiblings=false` is their override for reproducing CI, and in FC.SDK it turns `UseLocalUsbLib` off too.
 
 **Two path depths, easy to mix up.** A project at `<repo>/src/<proj>/` has
 `..\..\..` = the org root, so it reaches a sibling as `..\..\..\DIR.Lib\src\...`. A
