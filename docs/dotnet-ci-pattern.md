@@ -113,8 +113,11 @@ through a YAML anchor), releases the others at once, and `release-mac` uploads t
 when it is there. "Re-run failed jobs" builds only that one, and finds the release by the output
 of the `release` job, which a re-run keeps: v2.0.13 went that way. The release's `pattern:` must
 leave the macOS archive out, since it can be there first. A PR's check on the Mac fails the same
-way, and needs the same re-run before the PR can merge. Still waiting for their Mac builds:
-Console.Lib `mdcat-release.yml`, FC.SDK, openphd2-multiscope and tianwen.
+way, and needs the same re-run before the PR can merge. Still waiting for their Mac builds: FC.SDK
+and openphd2-multiscope. tianwen waits on purpose, so that a release always carries its Mac
+installers. Console.Lib's `mdcat-release.yml` cannot release at all: its osx-x64 row runs on
+`macos-13`, which GitHub has retired, so the job waited 24 hours, was cancelled, and the tag
+mdcat-v3.1.0 has no release. FC.SDK and tianwen build osx-x64 on `macos-latest`.
 
 ### Testing against a real outside program
 
