@@ -103,6 +103,19 @@ Content-Length`, after the version number was spent. Unfiltered today, so one ne
 away from the same failure: Console.Lib `mdcat-release.yml`, pilot `dotnet.yml` and
 `release.yml`, tianwen `dotnet.yml`'s release-archives job.
 
+**A release need not wait for its Mac build.** GitHub does not always have a Mac free, and
+cancels a job that got none within 15 minutes ("The job was not acquired by Runner of type
+hosted even after multiple attempts"). On 2026-12-28 that was 5 of the 14 Mac jobs of
+skyfi-forwarder and openphd2-multiscope, and 4 others waited 5 to 7 minutes. A release job that
+`needs:` the whole matrix then holds up the archives for Windows and Linux too.
+skyfi-forwarder's `dotnet.yml` builds macOS in a job of its own (`publish-mac`, the same steps
+through a YAML anchor), releases the others at once, and `release-mac` uploads the macOS archive
+when it is there. "Re-run failed jobs" builds only that one, and finds the release by the output
+of the `release` job, which a re-run keeps: v2.0.13 went that way. The release's `pattern:` must
+leave the macOS archive out, since it can be there first. A PR's check on the Mac fails the same
+way, and needs the same re-run before the PR can merge. Still waiting for their Mac builds:
+Console.Lib `mdcat-release.yml`, FC.SDK, openphd2-multiscope and tianwen.
+
 ### Testing against a real outside program
 
 openphd2-multiscope's `e2e` job runs its proxy against a real PHD2 and gates publishing on it
@@ -114,7 +127,9 @@ driver, say):
 - **Use a container when the runner's Ubuntu is too old for the packages.** The INDI PPA
   builds only for 26.04 now, so the job runs in `container: ubuntu:26.04` on `ubuntu-latest`,
   installing `software-properties-common`, `libicu-dev`, `git` and `python3` itself before
-  `setup-dotnet`.
+  `setup-dotnet`, and `clang` and `zlib1g-dev` to link the native program.
+- **Run the native program, not the build.** What trimming left out by mistake is missed only
+  when that runs, and nothing else in CI started one.
 - **A desktop program runs on `Xvfb`**, with its settings written beforehand so it starts
   into its main window instead of a first-run wizard nobody can click.
 - **Upload the program's logs and a screenshot of the virtual screen with `if: always()`**,
