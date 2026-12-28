@@ -112,9 +112,9 @@ macOS archive when it is there. "Re-run failed jobs" builds only that one, and f
 by the output of the `release` job, which a re-run keeps: skyfi-forwarder v2.0.13 went that way.
 The release's `pattern:` must leave the macOS archive out, since it can be there first. A PR's
 check on the Mac fails the same way, and needs the same re-run before the PR can merge. If pilot
-had passed the PR by then, it noted the failed check and does not look again by itself: put its
-label `pilot: recheck` on the PR, and have the node that reviewed it read GitHub at once with
-`pilot prs --refresh --node <node>` (openphd2-multiscope #3). Still waiting for its Mac build:
+had passed it by then and it is no flight's PR, pilot noted the failed check and leaves it alone:
+put the label `pilot: recheck` on it (openphd2-multiscope #3). The node sees that at its next read,
+up to 15 minutes later, or at once with `pilot prs --refresh`. Still waiting for its Mac build:
 FC.SDK. tianwen waits on purpose, so that a release always carries its Mac installers.
 Console.Lib's `mdcat-release.yml` cannot release at all: its osx-x64 row runs on `macos-13`, which
 GitHub has retired, so the job waited 24 hours, was cancelled, and the tag mdcat-v3.1.0 has no
