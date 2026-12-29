@@ -144,8 +144,8 @@ driver, say):
 - **Judge by events, not a state snapshot.** A simulator wanders (PHD2's lost its star and
   briefly reported `LostLock` while still guiding), so a check that reads one state at one
   moment is flaky; checking that the event that would mean failure never came is not. Then look
-  in the program's own log for why it wanders: the star was lost to simulated noise, and a setting
-  ended that (`tests/e2e/phd2-simulator.cfg`).
+  in the program's own log for why it wanders: the star was lost to hot pixels, noise and being
+  barely wide enough to count, and the settings in `tests/e2e/phd2-simulator.cfg` ended that.
 - **Test with the client that people use, not only with your own.** openphd2-multiscope did not
   work with N.I.N.A., the first program its README names: the checks had only a client of their own.
   N.I.N.A. itself runs on Windows only, but the 34 files of its PHD2 client build on Linux with 200
