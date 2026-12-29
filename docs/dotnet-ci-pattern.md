@@ -115,11 +115,12 @@ check on the Mac fails the same way, and needs the same re-run before the PR can
 had passed it by then and it is no flight's PR, pilot noted the failed check and leaves it alone:
 put the label `pilot: recheck` on it (openphd2-multiscope #3). The node that reviewed it sees that
 at its next read, by default up to 15 minutes later, or at once with
-`pilot prs --refresh --node <node>`. Still waiting for its Mac build: FC.SDK. tianwen waits on
-purpose, so that a release always carries its Mac installers. Console.Lib's `mdcat-release.yml`
-cannot release at all: its osx-x64 row runs on `macos-13`, which GitHub has retired, so the job
-waited 24 hours, was cancelled, and the tag mdcat-v3.1.0 has no release. FC.SDK and tianwen build
-osx-x64 on `macos-latest`.
+`pilot prs --refresh --node <node>`. With two Mac rows, as in Console.Lib's `mdcat-release.yml`, let
+`release-mac` run with `if: ${{ !cancelled() && needs.release.result == 'success' }}`: without that,
+one row that got no machine also keeps the other's archive out of the release. Build osx-x64 on
+`macos-latest`, too. GitHub has retired `macos-13`, and a job that asks for it waits for 24 hours and
+is cancelled: that is why the tag mdcat-v3.1.0 never became a release. Still waiting for its Mac
+build: FC.SDK. tianwen waits on purpose, so that a release always carries its Mac installers.
 
 ### Testing against a real outside program
 
@@ -140,9 +141,20 @@ driver, say):
 - **Upload the program's logs and a screenshot of the virtual screen with `if: always()`**,
   so a dialog it stopped on can be seen. Name that artifact so the release job's `pattern:`
   excludes it (above).
-- **Judge by events, not a state snapshot.** A simulator wanders (PHD2's loses its star and
-  briefly reports `LostLock` while still guiding), so a check that reads one state at one
-  moment is flaky; checking that the event that would mean failure never came is not.
+- **Judge by events, not a state snapshot.** A simulator wanders (PHD2's lost its star and
+  briefly reported `LostLock` while still guiding), so a check that reads one state at one
+  moment is flaky; checking that the event that would mean failure never came is not. Then look
+  in the program's own log for why it wanders: the star was lost to simulated noise, and a setting
+  ended that (`tests/e2e/phd2-simulator.cfg`).
+- **Test with the client that people use, not only with your own.** openphd2-multiscope did not
+  work with N.I.N.A., the first program its README names: the checks had only a client of their own.
+  N.I.N.A. itself runs on Windows only, but the 34 files of its PHD2 client build on Linux with 200
+  lines of stubs. `tests/e2e/nina/build.sh` fetches them at a given commit, for the release and for a
+  nightly, so the repo holds no copy of them.
+- **Run several such checks side by side**, each with a virtual screen, a home folder and ports of
+  its own (`tests/e2e/run.sh`). Three of them take two minutes.
+- **Read apt's lists again when a package is missing.** Ubuntu's servers do not all have an update at
+  the same time: one listed a package that it answered with 404, an hour after that came out.
 
 ## Local sibling checkouts override packages
 
