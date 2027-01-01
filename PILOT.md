@@ -48,9 +48,15 @@ python scripts/check-pins.py <path to a repo's Directory.Packages.props> --only 
 
 - For a page: the first command, then open every link and path the change adds, and look up every name, number and
   command it states.
-- For the script or its workflows: the second command on a real props file. Exit code 1 is a finding about that repo,
-  2 means the checker itself failed. A PR that changes the script or `check-pins-org.yml` also runs it on every props
-  file in the org; one that changes only `check-pins.yml` runs nothing.
+- For the script: the second command on a real props file. Exit code 1 is a finding about that repo, 2 means the
+  checker itself failed. A PR that changes the script or `check-pins-org.yml` also runs it on every props file in the
+  org; one that changes only `check-pins.yml` runs nothing.
+- For a workflow: that command reads no workflow file, so run the bash of each changed `run:` step. Put it in a file in
+  a folder outside the plane, beside the files it reads (`check-pins.yml` reads the script at `.org-ci/scripts/` and a
+  props file), and run it with `bash -e`, as Actions does, with the step's `env` (there `PROPS`, `ONLY`,
+  `FAIL_ON_MAJOR`) and `GITHUB_STEP_SUMMARY` set, once for each exit path the change touches. Git Bash on Windows has
+  no `python3`: first `python3() { python "$@"; }; export -f python3`. Name in the report what of the YAML was not run
+  (triggers, inputs, expressions, checkouts).
 
 ## How a flight merges
 
