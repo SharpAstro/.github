@@ -54,8 +54,9 @@ python scripts/check-pins.py <path to a repo's Directory.Packages.props> --only 
 - For a workflow: that command reads no workflow file, so run the bash of each changed `run:` step. Put it in a file in
   a folder outside the plane, beside the files it reads (`check-pins.yml` reads the script at `.org-ci/scripts/` and a
   props file), and run it with `bash -e`, as Actions does, with the step's `env` (there `PROPS`, `ONLY`,
-  `FAIL_ON_MAJOR`) and `GITHUB_STEP_SUMMARY` set, once for each exit path the change touches. Git Bash on Windows has
-  no `python3`: first `python3() { python "$@"; }; export -f python3`. Name in the report what of the YAML was not run
+  `FAIL_ON_MAJOR`) set, and `GITHUB_STEP_SUMMARY` and `GITHUB_OUTPUT` each naming a file (the `find` step of
+  `check-pins-org.yml` writes to both), once for each exit path the change touches. Git Bash on Windows has no
+  `python3`: first `python3() { python "$@"; }; export -f python3`. Name in the report what of the YAML was not run
   (triggers, inputs, expressions, checkouts).
 
 ## How a flight merges
